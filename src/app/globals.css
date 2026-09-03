@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --color-ink: #101820;
+  --color-ink-muted: #5a6570;
+  --color-surface: #eef1f4;
+  --color-surface-muted: #e2e7ec;
+  --color-border: #c8d0d8;
+  --color-accent: #0e7490;
+  --color-accent-hover: #0b5f75;
+  --background: var(--color-surface);
+  --foreground: var(--color-ink);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+body {
+  background:
+    linear-gradient(135deg, rgba(14, 116, 144, 0.07), transparent 42%),
+    linear-gradient(180deg, #f5f7f9 0%, var(--color-surface) 50%, #dde3e9 100%);
+  color: var(--foreground);
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), "Segoe UI", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 700ms ease-out both;
+}
+
+.animate-rise {
+  animation: rise 650ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-rise {
+    animation: none;
+  }
+}

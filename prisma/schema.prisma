@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PriceType {
+  fixed
+  starting_from
+  estimate
+}
+
+enum AppointmentStatus {
+  pending
+  confirmed
+  in_progress
+  completed
+  cancelled
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model VehicleCategory {
+  id           String           @id @default(cuid())
+  name         String
+  slug         String           @unique
+  sceneUrl     String?
+  configJson   Json?
+  isActive     Boolean          @default(true)
+  sortOrder    Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  products     Product[]        @relation("ProductVehicleCategories")
+  mappings     ProductMapping[]
+  appointments Appointment[]
+}
+
+model AccessoryCategory {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  image     String?
+  isActive  Boolean   @default(true)
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id                String             @id @default(cuid())
+  categoryId        String
+  name              String
+  slug              String             @unique
+  description       String?
+  price             Decimal            @db.Decimal(10, 2)
+  priceType         PriceType          @default(estimate)
+  images            String[]           @default([])
+  mappingConfig     Json?
+  isActive          Boolean            @default(true)
+  sortOrder         Int                @default(0)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  category          AccessoryCategory  @relation(fields: [categoryId], references: [id])
+  vehicleCategories VehicleCategory[]  @relation("ProductVehicleCategories")
+  mappings          ProductMapping[]
+
+  @@index([categoryId])
+  @@index([isActive, sortOrder])
+}
+
+model ProductMapping {
+  id                String          @id @default(cuid())
+  productId         String
+  vehicleCategoryId String
+  targetAnchor      String
+  assetUrl          String?
+  transformJson     Json?
+  materialJson      Json?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  product           Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  vehicleCategory   VehicleCategory @relation(fields: [vehicleCategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, vehicleCategoryId, targetAnchor])
+  @@index([vehicleCategoryId])
+}
+
+model Appointment {
+  id                String            @id @default(cuid())
+  bookingCode       String            @unique
+  customerName      String
+  phone             String
+  email             String
+  vehicleCategoryId String?
+  selectedItemsJson Json
+  estimatedTotal    Decimal           @db.Decimal(10, 2)
+  date              DateTime          @db.Date
+  startTime         String
+  endTime           String
+  status            AppointmentStatus @default(confirmed)
+  notes             String?
+  emailStatus       String            @default("pending")
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  vehicleCategory   VehicleCategory?  @relation(fields: [vehicleCategoryId], references: [id])
+
+  @@index([date, startTime])
+  @@index([status])
+  @@index([email])
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ShopSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model BookingSlotSetting {
+  id           String   @id @default(cuid())
+  slotDuration Int      @default(60)
+  dailyStart   String   @default("09:00")
+  dailyEnd     String   @default("20:00")
+  capacity     Int      @default(1)
+  blockedDates DateTime[] @default([])
+  updatedAt    DateTime @updatedAt
+}

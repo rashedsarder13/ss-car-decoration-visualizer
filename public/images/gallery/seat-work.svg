@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Seat cover fitting illustration">
+  <rect width="1200" height="800" fill="#0f1a22"/>
+  <rect x="300" y="180" width="600" height="460" rx="40" fill="#243447"/>
+  <path d="M360 280 L840 280 L800 560 L400 560 Z" fill="#101820"/>
+  <path d="M420 320 L780 320 L750 500 L450 500 Z" fill="#0e7490"/>
+  <rect x="470" y="360" width="260" height="18" rx="8" fill="#7dd3fc" opacity="0.5"/>
+  <text x="80" y="760" fill="#c8d0d8" font-family="Arial, sans-serif" font-size="28">Seat cover fitting</text>
+</svg>

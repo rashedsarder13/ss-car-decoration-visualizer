@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Finished cabin illustration">
+  <defs>
+    <linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d2d3a"/>
+      <stop offset="100%" stop-color="#0b5f75"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#cabin)"/>
+  <ellipse cx="600" cy="470" rx="420" ry="220" fill="#314758"/>
+  <rect x="250" y="320" width="700" height="120" rx="16" fill="#4a6073"/>
+  <rect x="290" y="480" width="240" height="140" rx="18" fill="#101820"/>
+  <rect x="670" y="480" width="240" height="140" rx="18" fill="#101820"/>
+  <rect x="310" y="500" width="200" height="90" rx="12" fill="#0e7490"/>
+  <rect x="690" y="500" width="200" height="90" rx="12" fill="#0e7490"/>
+  <text x="80" y="760" fill="#c8d0d8" font-family="Arial, sans-serif" font-size="28">Finished cabin</text>
+</svg>
