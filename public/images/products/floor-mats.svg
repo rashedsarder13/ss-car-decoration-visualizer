@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" fill="none">
+  <rect width="480" height="360" fill="#E5E7EB"/>
+  <path d="M70 90h140l24 40v140H46V130l24-40z" fill="#111827"/>
+  <path d="M270 90h140l24 40v140H246V130l24-40z" fill="#1F2937"/>
+  <text x="240" y="320" text-anchor="middle" fill="#4B5563" font-family="Segoe UI, sans-serif" font-size="20">Floor Mats</text>
+</svg>

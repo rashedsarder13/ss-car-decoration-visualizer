@@ -1,0 +1,570 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { PublicProduct } from "@/lib/catalog/products";
+import type { ShopInfo } from "@/lib/shop/settings";
+import type { PublicVehicleCategory } from "@/lib/vehicles/public";
+import type { ViewMode } from "@/components/three/vehicle-scene";
+import type { ResolvedSceneMapping } from "@/lib/mappings/resolve";
+import {
+  formatMoney,
+  hasNonFixedPrices,
+  sumEstimatedTotal,
+} from "@/lib/pricing/estimate";
+import { AccessoryCatalog } from "@/components/customizer/accessory-catalog";
+import { ReviewSummary } from "@/components/customizer/review-summary";
+import { Button } from "@/components/ui";
+
+const VehicleScene = dynamic(
+  () =>
+    import("@/components/three/vehicle-scene").then((mod) => mod.VehicleScene),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-[320px] items-center justify-center rounded-lg bg-[#d9e2ea] text-sm text-[var(--color-ink-muted)]">
+        Loading 3D showroom…
+      </div>
+    ),
+  },
+);
+
+const VEHICLE_KEY = "cav.selectedVehicleSlug";
+const SELECTION_KEY = "cav.selectedProductIds";
+const NOTES_KEY = "cav.configurationNotes";
+
+type Step = "vehicle" | "accessories" | "review";
+
+function subscribeStorage(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  return () => window.removeEventListener("storage", onStoreChange);
+}
+
+function readStoredSlug(vehicles: PublicVehicleCategory[]): string | null {
+  const stored = window.sessionStorage.getItem(VEHICLE_KEY);
+  if (stored && vehicles.some((vehicle) => vehicle.slug === stored)) {
+    return stored;
+  }
+  return null;
+}
+
+function readStoredProductIds(): string[] {
+  try {
+    const raw = window.sessionStorage.getItem(SELECTION_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === "string");
+  } catch {
+    return [];
+  }
+}
+
+function readStoredNotes(): string {
+  return window.sessionStorage.getItem(NOTES_KEY) ?? "";
+}
+
+function isInteriorCategory(slug: string) {
+  return (
+    slug.includes("seat") ||
+    slug.includes("floor") ||
+    slug.includes("steering") ||
+    slug.includes("dashboard") ||
+    slug.includes("interior")
+  );
+}
+
+function stepCopy(step: Step) {
+  if (step === "vehicle") {
+    return {
+      eyebrow: "Step 1 of 4",
+      title: "Choose Your Car Type",
+      description:
+        "Pick a generic vehicle category that matches your car. The 3D model is a representative preview, not an exact replica of your vehicle.",
+    };
+  }
+  if (step === "accessories") {
+    return {
+      eyebrow: "Step 2 of 4",
+      title: "Choose What You Want to Add",
+      description:
+        "Browse accessory categories and select products. Your preview updates as you choose.",
+    };
+  }
+  return {
+    eyebrow: "Step 3 of 4",
+    title: "Review Your Custom Setup",
+    description:
+      "Confirm your vehicle and accessories, download a PDF summary if you like, then book installation.",
+  };
+}
+
+export function CustomizerWorkspace({
+  vehicles,
+  shop,
+}: {
+  vehicles: PublicVehicleCategory[];
+  shop: ShopInfo;
+}) {
+  const persistedSlug = useSyncExternalStore(
+    subscribeStorage,
+    () => readStoredSlug(vehicles),
+    () => null,
+  );
+  const persistedProductIds = useSyncExternalStore(
+    subscribeStorage,
+    readStoredProductIds,
+    () => [] as string[],
+  );
+  const persistedNotes = useSyncExternalStore(
+    subscribeStorage,
+    readStoredNotes,
+    () => "",
+  );
+
+  const [draftSlug, setDraftSlug] = useState<string | null | undefined>(
+    undefined,
+  );
+  const [draftProductIds, setDraftProductIds] = useState<
+    string[] | undefined
+  >(undefined);
+  const [draftNotes, setDraftNotes] = useState<string | undefined>(undefined);
+  const [stepOverride, setStepOverride] = useState<Step | undefined>(undefined);
+  const [viewMode, setViewMode] = useState<ViewMode>("exterior");
+  const [catalog, setCatalog] = useState<{
+    vehicleSlug: string;
+    products: PublicProduct[];
+    error: string | null;
+  } | null>(null);
+  const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(
+    null,
+  );
+
+  const selectedSlug = draftSlug !== undefined ? draftSlug : persistedSlug;
+  const selectedIds =
+    draftProductIds !== undefined ? draftProductIds : persistedProductIds;
+  const notes = draftNotes !== undefined ? draftNotes : persistedNotes;
+
+  const selectedVehicle = useMemo(
+    () => vehicles.find((vehicle) => vehicle.slug === selectedSlug) ?? null,
+    [selectedSlug, vehicles],
+  );
+
+  const step: Step =
+    stepOverride ?? (selectedVehicle ? "accessories" : "vehicle");
+  const copy = stepCopy(step);
+
+  const catalogProducts = useMemo(() => {
+    if (!selectedVehicle || !catalog) return [];
+    if (catalog.vehicleSlug !== selectedVehicle.slug) return [];
+    return catalog.products;
+  }, [catalog, selectedVehicle]);
+
+  const productsLoading = Boolean(
+    selectedVehicle &&
+      (!catalog || catalog.vehicleSlug !== selectedVehicle.slug),
+  );
+
+  const productsError =
+    selectedVehicle &&
+    catalog &&
+    catalog.vehicleSlug === selectedVehicle.slug
+      ? catalog.error
+      : null;
+
+  const effectiveViewMode: ViewMode =
+    selectedVehicle &&
+    !selectedVehicle.supportsInterior &&
+    viewMode === "interior"
+      ? "exterior"
+      : viewMode;
+
+  useEffect(() => {
+    if (!selectedVehicle) {
+      window.sessionStorage.removeItem(VEHICLE_KEY);
+      return;
+    }
+    window.sessionStorage.setItem(VEHICLE_KEY, selectedVehicle.slug);
+  }, [selectedVehicle]);
+
+  useEffect(() => {
+    window.sessionStorage.setItem(SELECTION_KEY, JSON.stringify(selectedIds));
+  }, [selectedIds]);
+
+  useEffect(() => {
+    window.sessionStorage.setItem(NOTES_KEY, notes);
+  }, [notes]);
+
+  useEffect(() => {
+    if (!selectedVehicle) return;
+
+    const controller = new AbortController();
+    const vehicleSlug = selectedVehicle.slug;
+
+    void fetch(`/api/products?vehicle=${encodeURIComponent(vehicleSlug)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Could not load products for this vehicle.");
+        }
+        const data = (await response.json()) as { products: PublicProduct[] };
+        if (controller.signal.aborted) return;
+        setCatalog({
+          vehicleSlug,
+          products: data.products,
+          error: null,
+        });
+        setActiveCategorySlug(data.products[0]?.categorySlug ?? null);
+        setDraftProductIds((current) => {
+          const baseline = current ?? persistedProductIds;
+          return baseline.filter((id) =>
+            data.products.some((product) => product.id === id),
+          );
+        });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setCatalog({
+          vehicleSlug,
+          products: [],
+          error:
+            error instanceof Error
+              ? error.message
+              : "Failed to load products.",
+        });
+      });
+
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVehicle]);
+
+  const selectedProducts = useMemo(
+    () => catalogProducts.filter((product) => selectedIds.includes(product.id)),
+    [catalogProducts, selectedIds],
+  );
+
+  const activeMappings = useMemo<ResolvedSceneMapping[]>(
+    () => selectedProducts.flatMap((product) => product.mappings),
+    [selectedProducts],
+  );
+
+  const estimatedTotal = sumEstimatedTotal(selectedProducts);
+  const showEstimateDisclaimer = hasNonFixedPrices(selectedProducts);
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+
+  function handleSelectVehicle(slug: string) {
+    setDraftSlug(slug);
+    setViewMode("exterior");
+    setStepOverride("accessories");
+    setDraftProductIds([]);
+  }
+
+  function handleReset() {
+    setDraftSlug(null);
+    setStepOverride("vehicle");
+    setViewMode("exterior");
+    setDraftProductIds([]);
+    setDraftNotes("");
+    setCatalog(null);
+    setActiveCategorySlug(null);
+    window.sessionStorage.removeItem(VEHICLE_KEY);
+    window.sessionStorage.removeItem(SELECTION_KEY);
+    window.sessionStorage.removeItem(NOTES_KEY);
+  }
+
+  function handleToggleProduct(product: PublicProduct) {
+    setDraftProductIds((current) => {
+      const baseline = current ?? selectedIds;
+      const exists = baseline.includes(product.id);
+      if (exists) {
+        return baseline.filter((id) => id !== product.id);
+      }
+      const withoutCategory = baseline.filter((id) => {
+        const existing = catalogProducts.find((item) => item.id === id);
+        return existing?.categorySlug !== product.categorySlug;
+      });
+      return [...withoutCategory, product.id];
+    });
+
+    if (
+      isInteriorCategory(product.categorySlug) &&
+      selectedVehicle?.supportsInterior
+    ) {
+      setViewMode("interior");
+    }
+  }
+
+  return (
+    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-6">
+        <div>
+          <p className="text-sm font-medium text-[var(--color-accent)]">
+            {copy.eyebrow}
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            {copy.title}
+          </h1>
+          <p className="mt-3 max-w-2xl text-[var(--color-ink-muted)]">
+            {copy.description}
+          </p>
+        </div>
+
+        {step === "vehicle" || !selectedVehicle ? (
+          <VehiclePicker vehicles={vehicles} onSelect={handleSelectVehicle} />
+        ) : null}
+
+        {step === "accessories" && selectedVehicle ? (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setViewMode("exterior")}
+                aria-pressed={effectiveViewMode === "exterior"}
+                className={
+                  effectiveViewMode === "exterior"
+                    ? "ring-2 ring-[var(--color-accent)]"
+                    : ""
+                }
+              >
+                Exterior view
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={!selectedVehicle.supportsInterior}
+                onClick={() => setViewMode("interior")}
+                aria-pressed={effectiveViewMode === "interior"}
+                className={
+                  effectiveViewMode === "interior"
+                    ? "ring-2 ring-[var(--color-accent)]"
+                    : ""
+                }
+              >
+                Interior view
+              </Button>
+              <p className="text-sm text-[var(--color-ink-muted)]">
+                Drag to orbit · scroll to zoom
+              </p>
+            </div>
+
+            <div className="h-[min(52vh,480px)]">
+              <VehicleScene
+                vehicle={selectedVehicle}
+                viewMode={effectiveViewMode}
+                mappings={activeMappings}
+              />
+            </div>
+
+            {productsLoading ? (
+              <p className="text-sm text-[var(--color-ink-muted)]">
+                Loading compatible accessories…
+              </p>
+            ) : null}
+            {productsError ? (
+              <p className="text-sm text-red-600">{productsError}</p>
+            ) : null}
+
+            <AccessoryCatalog
+              products={catalogProducts}
+              selectedProductIds={selectedIdSet}
+              activeCategorySlug={activeCategorySlug}
+              onCategoryChange={setActiveCategorySlug}
+              onToggleProduct={handleToggleProduct}
+            />
+          </div>
+        ) : null}
+
+        {step === "review" && selectedVehicle ? (
+          <ReviewSummary
+            shop={shop}
+            vehicleName={selectedVehicle.name}
+            vehicleSlug={selectedVehicle.slug}
+            products={selectedProducts}
+            notes={notes}
+            onNotesChange={(value) => setDraftNotes(value)}
+            onBack={() => setStepOverride("accessories")}
+          />
+        ) : null}
+      </div>
+
+      <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+        <div className="rounded-lg border border-[var(--color-border)] bg-white/80 p-5 backdrop-blur">
+          <h2 className="text-lg font-semibold">Your setup</h2>
+          <dl className="mt-4 space-y-3 text-sm">
+            <div>
+              <dt className="text-[var(--color-ink-muted)]">Vehicle</dt>
+              <dd className="mt-1 font-medium">
+                {selectedVehicle ? selectedVehicle.name : "Not selected yet"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-ink-muted)]">Accessories</dt>
+              <dd className="mt-1">
+                {selectedProducts.length === 0 ? (
+                  <span className="font-medium">None selected</span>
+                ) : (
+                  <ul className="mt-1 space-y-1">
+                    {selectedProducts.map((product) => (
+                      <li
+                        key={product.id}
+                        className="flex items-start justify-between gap-2"
+                      >
+                        <span className="font-medium">{product.name}</span>
+                        {step !== "review" ? (
+                          <button
+                            type="button"
+                            className="text-xs text-[var(--color-ink-muted)] hover:text-red-600"
+                            onClick={() => handleToggleProduct(product)}
+                          >
+                            Remove
+                          </button>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-ink-muted)]">Estimated total</dt>
+              <dd className="mt-1 text-lg font-semibold">
+                {selectedProducts.length > 0
+                  ? formatMoney(estimatedTotal)
+                  : "—"}
+              </dd>
+              {showEstimateDisclaimer ? (
+                <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                  Prices are estimates. Final price is confirmed by the shop.
+                </p>
+              ) : null}
+            </div>
+          </dl>
+
+          <div className="mt-6 flex flex-col gap-2">
+            {step === "vehicle" ? (
+              <Button
+                type="button"
+                disabled={!selectedVehicle}
+                onClick={() => setStepOverride("accessories")}
+              >
+                Continue to accessories
+              </Button>
+            ) : null}
+            {step === "accessories" ? (
+              <Button
+                type="button"
+                disabled={!selectedVehicle}
+                onClick={() => setStepOverride("review")}
+              >
+                Continue to review
+              </Button>
+            ) : null}
+            {step === "review" ? (
+              <Link
+                href="/booking"
+                className="inline-flex items-center justify-center rounded-md bg-[var(--color-accent)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-accent-hover)]"
+              >
+                Book Installation
+              </Link>
+            ) : null}
+            {step === "accessories" ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setStepOverride("vehicle")}
+              >
+                Back to vehicle
+              </Button>
+            ) : null}
+            {step === "review" ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setStepOverride("accessories")}
+              >
+                Back to accessories
+              </Button>
+            ) : null}
+            <Button type="button" variant="secondary" onClick={handleReset}>
+              Reset
+            </Button>
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center rounded-md px-4 py-2.5 text-sm font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+            >
+              Home
+            </Link>
+          </div>
+          {step === "review" ? (
+            <p className="mt-4 text-xs text-[var(--color-ink-muted)]">
+              Next: choose a date and time on the booking page.
+            </p>
+          ) : null}
+        </div>
+
+        {selectedVehicle && step === "accessories" ? (
+          <div className="rounded-lg border border-[var(--color-border)] bg-white/70 p-4">
+            <p className="text-sm font-medium">Change vehicle</p>
+            <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+              Changing vehicle clears accessory selections.
+            </p>
+            <div className="mt-3 grid gap-2">
+              {vehicles.map((vehicle) => (
+                <button
+                  key={vehicle.id}
+                  type="button"
+                  onClick={() => handleSelectVehicle(vehicle.slug)}
+                  className={`rounded-md border px-3 py-2 text-left text-sm transition ${
+                    vehicle.slug === selectedVehicle.slug
+                      ? "border-[var(--color-accent)] bg-[var(--color-accent)]/10 font-medium"
+                      : "border-[var(--color-border)] hover:border-[var(--color-accent)]"
+                  }`}
+                >
+                  {vehicle.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </aside>
+    </div>
+  );
+}
+
+function VehiclePicker({
+  vehicles,
+  onSelect,
+}: {
+  vehicles: PublicVehicleCategory[];
+  onSelect: (slug: string) => void;
+}) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {vehicles.map((vehicle, index) => (
+        <li key={vehicle.id}>
+          <button
+            type="button"
+            onClick={() => onSelect(vehicle.slug)}
+            className="animate-rise group flex h-full w-full flex-col items-start rounded-lg border border-[var(--color-border)] bg-white/80 px-4 py-5 text-left transition hover:border-[var(--color-accent)] hover:bg-white"
+            style={{ animationDelay: `${index * 70}ms` }}
+          >
+            <span className="text-lg font-semibold tracking-tight group-hover:text-[var(--color-accent)]">
+              {vehicle.name}
+            </span>
+            <span className="mt-2 text-sm text-[var(--color-ink-muted)]">
+              {vehicle.supportsInterior
+                ? "Exterior + interior preview"
+                : "Exterior preview"}
+            </span>
+            <span className="mt-4 text-sm font-medium text-[var(--color-accent)]">
+              Select →
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}

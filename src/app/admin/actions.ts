@@ -7,6 +7,10 @@ import {
   getSession,
   setSessionCookie,
 } from "@/lib/auth/cookies";
+import {
+  checkLoginRateLimit,
+  clearLoginRateLimit,
+} from "@/lib/auth/rate-limit";
 import { adminLoginSchema } from "@/lib/validation/auth";
 
 export type LoginState = {
@@ -26,15 +30,21 @@ export async function loginAction(
     return { error: parsed.error.issues[0]?.message ?? "Invalid credentials" };
   }
 
-  const admin = await authenticateAdmin(
-    parsed.data.email.toLowerCase(),
-    parsed.data.password,
-  );
+  const email = parsed.data.email.toLowerCase();
+  const rate = checkLoginRateLimit(email);
+  if (!rate.allowed) {
+    return {
+      error: `Too many login attempts. Try again in ${rate.retryAfterSec} seconds.`,
+    };
+  }
+
+  const admin = await authenticateAdmin(email, parsed.data.password);
 
   if (!admin) {
     return { error: "Invalid email or password" };
   }
 
+  clearLoginRateLimit(email);
   await setSessionCookie({ sub: admin.id, email: admin.email });
   redirect("/admin");
 }

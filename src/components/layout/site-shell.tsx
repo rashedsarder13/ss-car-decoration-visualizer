@@ -30,11 +30,14 @@ export function SiteHeader({ shopName }: { shopName: string }) {
         </nav>
         <div className="flex items-center gap-2">
           <nav className="flex gap-3 text-sm md:hidden" aria-label="Mobile">
+            <Link href="/customizer" className="text-white/80">
+              Customize
+            </Link>
+            <Link href="/booking" className="text-white/80">
+              Book
+            </Link>
             <Link href="/gallery" className="text-white/80">
               Gallery
-            </Link>
-            <Link href="/contact" className="text-white/80">
-              Contact
             </Link>
           </nav>
           <Link
@@ -124,16 +127,31 @@ export function PublicShell({
                 </Link>
               ))}
             </nav>
-            <Link
-              href="/customizer"
-              className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-accent-hover)]"
-            >
-              Customize
-            </Link>
+            <div className="flex items-center gap-2">
+              <nav className="flex gap-3 text-sm md:hidden" aria-label="Mobile">
+                <Link href="/customizer" className="text-[var(--color-ink-muted)]">
+                  Customize
+                </Link>
+                <Link href="/booking" className="text-[var(--color-ink-muted)]">
+                  Book
+                </Link>
+                <Link href="/gallery" className="text-[var(--color-ink-muted)]">
+                  Gallery
+                </Link>
+              </nav>
+              <Link
+                href="/customizer"
+                className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-accent-hover)]"
+              >
+                Customize
+              </Link>
+            </div>
           </div>
         </header>
       )}
-      <main className="flex-1">{children}</main>
+      <main id="main-content" className="flex-1" tabIndex={-1}>
+        {children}
+      </main>
       <SiteFooter shop={shop} />
     </div>
   );

@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { CustomizerWorkspace } from "@/components/customizer/customizer-workspace";
+import { PublicShell } from "@/components/layout/site-shell";
 import { getShopInfo } from "@/lib/shop/settings";
+import { getActiveVehicles } from "@/lib/vehicles/public";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Customizer",
   description:
-    "Select your vehicle type and preview car accessories before booking installation.",
+    "Choose your car type and preview accessories on a representative 3D vehicle.",
 };
 
 export default async function CustomizerPage() {
-  const shop = await getShopInfo();
+  const [shop, vehicles] = await Promise.all([
+    getShopInfo(),
+    getActiveVehicles(),
+  ]);
+
   return (
-    <PlaceholderPage
-      shop={shop}
-      title="Customizer"
-      description="Vehicle selection and 3D accessory mapping will be implemented in Phases 3–4."
-    />
+    <PublicShell shop={shop}>
+      <CustomizerWorkspace vehicles={vehicles} shop={shop} />
+    </PublicShell>
   );
 }

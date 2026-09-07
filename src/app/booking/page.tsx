@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { BookingForm } from "@/components/booking/booking-form";
+import { PublicShell } from "@/components/layout/site-shell";
 import { getShopInfo } from "@/lib/shop/settings";
 
 export const dynamic = "force-dynamic";
@@ -12,11 +13,10 @@ export const metadata: Metadata = {
 
 export default async function BookingPage() {
   const shop = await getShopInfo();
+
   return (
-    <PlaceholderPage
-      shop={shop}
-      title="Book Installation"
-      description="Appointment calendar and slot booking will be implemented in Phase 6."
-    />
+    <PublicShell shop={shop}>
+      <BookingForm shop={shop} />
+    </PublicShell>
   );
 }

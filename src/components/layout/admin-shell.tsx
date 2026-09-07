@@ -52,7 +52,9 @@ export function AdminShell({
             </Link>
           ))}
         </nav>
-        <section>{children}</section>
+        <section id="main-content" tabIndex={-1}>
+          {children}
+        </section>
       </div>
     </div>
   );

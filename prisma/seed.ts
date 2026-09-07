@@ -169,7 +169,7 @@ async function main() {
       description: "Representative full-set seat cover preview for sedans and SUVs.",
       price: 8500,
       priceType: PriceType.estimate,
-      images: ["/images/products/seat-cover-black.webp"],
+      images: ["/images/products/seat-cover-black.svg"],
       sortOrder: 1,
       mappingConfig: {
         type: "mesh",
@@ -199,7 +199,7 @@ async function main() {
       description: "Front and rear floor mat set for everyday use.",
       price: 3200,
       priceType: PriceType.starting_from,
-      images: ["/images/products/floor-mats.webp"],
+      images: ["/images/products/floor-mats.svg"],
       sortOrder: 2,
       mappingConfig: {
         type: "mesh",
@@ -223,7 +223,7 @@ async function main() {
       description: "Stitched leather-style steering cover preview.",
       price: 1500,
       priceType: PriceType.fixed,
-      images: ["/images/products/steering-cover.webp"],
+      images: ["/images/products/steering-cover.svg"],
       sortOrder: 3,
       mappingConfig: {
         type: "mesh",
