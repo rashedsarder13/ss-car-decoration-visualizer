@@ -33,6 +33,10 @@ const VehicleScene = dynamic(
 const VEHICLE_KEY = "cav.selectedVehicleSlug";
 const SELECTION_KEY = "cav.selectedProductIds";
 const NOTES_KEY = "cav.configurationNotes";
+const EMPTY_PRODUCT_IDS: string[] = [];
+
+let cachedProductIdsRaw: string | null | undefined;
+let cachedProductIds: string[] = EMPTY_PRODUCT_IDS;
 
 type Step = "vehicle" | "accessories" | "review";
 
@@ -52,12 +56,35 @@ function readStoredSlug(vehicles: PublicVehicleCategory[]): string | null {
 function readStoredProductIds(): string[] {
   try {
     const raw = window.sessionStorage.getItem(SELECTION_KEY);
-    if (!raw) return [];
+    if (raw === cachedProductIdsRaw) {
+      return cachedProductIds;
+    }
+
+    cachedProductIdsRaw = raw;
+    if (!raw) {
+      cachedProductIds = EMPTY_PRODUCT_IDS;
+      return cachedProductIds;
+    }
+
     const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is string => typeof item === "string");
+    if (!Array.isArray(parsed)) {
+      cachedProductIds = EMPTY_PRODUCT_IDS;
+      return cachedProductIds;
+    }
+
+    const next = parsed.filter((item): item is string => typeof item === "string");
+    cachedProductIds =
+      next.length === 0
+        ? EMPTY_PRODUCT_IDS
+        : cachedProductIds.length === next.length &&
+            cachedProductIds.every((id, index) => id === next[index])
+          ? cachedProductIds
+          : next;
+    return cachedProductIds;
   } catch {
-    return [];
+    cachedProductIdsRaw = undefined;
+    cachedProductIds = EMPTY_PRODUCT_IDS;
+    return cachedProductIds;
   }
 }
 
@@ -115,7 +142,7 @@ export function CustomizerWorkspace({
   const persistedProductIds = useSyncExternalStore(
     subscribeStorage,
     readStoredProductIds,
-    () => [] as string[],
+    () => EMPTY_PRODUCT_IDS,
   );
   const persistedNotes = useSyncExternalStore(
     subscribeStorage,
