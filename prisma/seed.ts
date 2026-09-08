@@ -151,6 +151,15 @@ async function main() {
   const suv = await prisma.vehicleCategory.findUniqueOrThrow({
     where: { slug: "suv" },
   });
+  const mpv = await prisma.vehicleCategory.findUniqueOrThrow({
+    where: { slug: "mpv-microbus" },
+  });
+  const largeSuv = await prisma.vehicleCategory.findUniqueOrThrow({
+    where: { slug: "large-suv" },
+  });
+  const pickup = await prisma.vehicleCategory.findUniqueOrThrow({
+    where: { slug: "pickup" },
+  });
   const seatCovers = await prisma.accessoryCategory.findUniqueOrThrow({
     where: { slug: "seat-covers" },
   });
@@ -161,36 +170,37 @@ async function main() {
     where: { slug: "steering-covers" },
   });
 
+  const allVehicleIds = [sedan.id, suv.id, mpv.id, largeSuv.id, pickup.id];
+  const interiorVehicleIds = [sedan.id, suv.id, mpv.id];
+
+  const identityTransform = {
+    position: [0, 0, 0],
+    rotation: [0, 0, 0],
+    scale: [1, 1, 1],
+  };
+
   const sampleProducts = [
     {
       name: "Premium Black Seat Cover",
       slug: "premium-black-seat-cover",
       categoryId: seatCovers.id,
-      description: "Representative full-set seat cover preview for sedans and SUVs.",
+      description: "Representative full-set seat cover preview for most vehicle types.",
       price: 8500,
       priceType: PriceType.estimate,
-      images: ["/images/products/seat-cover-black.svg"],
+      images: ["/images/products/seat-cover-black.jpg"],
       sortOrder: 1,
       mappingConfig: {
         type: "mesh",
         targetAnchor: "driverSeat",
         asset: "/models/accessories/seat-cover/seat-cover-black-v1.glb",
       },
-      vehicleSlugs: ["sedan", "suv"],
-      mappings: [
-        {
-          vehicleCategoryId: sedan.id,
-          targetAnchor: "driverSeat",
-          assetUrl: "/models/accessories/seat-cover/seat-cover-black-v1.glb",
-          transformJson: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-        },
-        {
-          vehicleCategoryId: suv.id,
-          targetAnchor: "driverSeat",
-          assetUrl: "/models/accessories/seat-cover/seat-cover-black-v1.glb",
-          transformJson: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-        },
-      ],
+      vehicleSlugs: ["sedan", "suv", "mpv-microbus", "large-suv", "pickup"],
+      mappings: allVehicleIds.map((vehicleCategoryId) => ({
+        vehicleCategoryId,
+        targetAnchor: "driverSeat",
+        assetUrl: "/models/accessories/seat-cover/seat-cover-black-v1.glb",
+        transformJson: identityTransform,
+      })),
     },
     {
       name: "All-Weather Floor Mat Set",
@@ -199,22 +209,20 @@ async function main() {
       description: "Front and rear floor mat set for everyday use.",
       price: 3200,
       priceType: PriceType.starting_from,
-      images: ["/images/products/floor-mats.svg"],
+      images: ["/images/products/floor-mats.jpg"],
       sortOrder: 2,
       mappingConfig: {
         type: "mesh",
         targetAnchor: "frontFloor",
         asset: "/models/accessories/floor-mats/floor-mats-v1.glb",
       },
-      vehicleSlugs: ["sedan", "suv"],
-      mappings: [
-        {
-          vehicleCategoryId: sedan.id,
-          targetAnchor: "frontFloor",
-          assetUrl: "/models/accessories/floor-mats/floor-mats-v1.glb",
-          transformJson: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-        },
-      ],
+      vehicleSlugs: ["sedan", "suv", "mpv-microbus", "large-suv", "pickup"],
+      mappings: allVehicleIds.map((vehicleCategoryId) => ({
+        vehicleCategoryId,
+        targetAnchor: "frontFloor",
+        assetUrl: "/models/accessories/floor-mats/floor-mats-v1.glb",
+        transformJson: identityTransform,
+      })),
     },
     {
       name: "Leather Steering Cover",
@@ -223,22 +231,20 @@ async function main() {
       description: "Stitched leather-style steering cover preview.",
       price: 1500,
       priceType: PriceType.fixed,
-      images: ["/images/products/steering-cover.svg"],
+      images: ["/images/products/steering-cover.jpg"],
       sortOrder: 3,
       mappingConfig: {
         type: "mesh",
         targetAnchor: "steering",
         asset: "/models/accessories/steering-cover/steering-cover-v1.glb",
       },
-      vehicleSlugs: ["sedan", "suv"],
-      mappings: [
-        {
-          vehicleCategoryId: sedan.id,
-          targetAnchor: "steering",
-          assetUrl: "/models/accessories/steering-cover/steering-cover-v1.glb",
-          transformJson: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-        },
-      ],
+      vehicleSlugs: ["sedan", "suv", "mpv-microbus"],
+      mappings: interiorVehicleIds.map((vehicleCategoryId) => ({
+        vehicleCategoryId,
+        targetAnchor: "steering",
+        assetUrl: "/models/accessories/steering-cover/steering-cover-v1.glb",
+        transformJson: identityTransform,
+      })),
     },
   ];
 
@@ -294,12 +300,12 @@ async function main() {
   });
 
   const shopDefaults: Array<{ key: string; value: unknown }> = [
-    { key: "shopName", value: "Car Accessories Shop" },
+    { key: "shopName", value: "Spectra Drive" },
     { key: "phone", value: "+8801000000000" },
     { key: "email", value: process.env.SHOP_EMAIL ?? "shop@example.com" },
     {
       key: "address",
-      value: "Shop address placeholder — replace with real shop location",
+      value: "12 Neon Boulevard, Auto District — replace with your shop address",
     },
     {
       key: "openingHours",
@@ -330,34 +336,28 @@ async function main() {
 
   const galleryImages = [
     {
-      url: "/images/gallery/workshop-bay.svg",
+      url: "/images/gallery/workshop-bay.jpg",
       caption: "Installation bay",
       sortOrder: 1,
     },
     {
-      url: "/images/gallery/interior-detail.svg",
+      url: "/images/gallery/interior-detail.jpg",
       caption: "Interior detailing",
       sortOrder: 2,
     },
     {
-      url: "/images/gallery/seat-work.svg",
+      url: "/images/gallery/seat-work.jpg",
       caption: "Seat cover fitting",
       sortOrder: 3,
     },
     {
-      url: "/images/gallery/finished-cabin.svg",
+      url: "/images/gallery/finished-cabin.jpg",
       caption: "Finished cabin preview",
       sortOrder: 4,
     },
   ];
 
-  await prisma.galleryImage.deleteMany({
-    where: {
-      url: {
-        in: galleryImages.map((image) => image.url),
-      },
-    },
-  });
+  await prisma.galleryImage.deleteMany({});
 
   await prisma.galleryImage.createMany({
     data: galleryImages.map((image) => ({

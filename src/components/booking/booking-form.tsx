@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -104,7 +104,7 @@ function readNotes() {
 function formatSlotLabel(startTime: string, endTime: string) {
   const start = parse(startTime, "HH:mm", new Date());
   const end = parse(endTime, "HH:mm", new Date());
-  return `${format(start, "h:mm a")} – ${format(end, "h:mm a")}`;
+  return `${format(start, "h:mm a")} â€“ ${format(end, "h:mm a")}`;
 }
 
 export function BookingForm({ shop }: { shop: ShopInfo }) {
@@ -400,12 +400,12 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
           </h1>
           <p className="mt-3 max-w-2xl text-[var(--color-ink-muted)]">
             Installation appointments are available within our shop window
-            (default 9:00 AM – 8:00 PM). Past and full slots stay disabled.
+            (default 9:00 AM â€“ 8:00 PM). Past and full slots stay disabled.
           </p>
         </div>
 
         {!vehicleSlug ? (
-          <div className="rounded-lg border border-dashed border-[var(--color-border)] bg-white/80 px-4 py-6 text-sm text-[var(--color-ink-muted)]">
+          <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-white/[0.04] px-4 py-6 text-sm text-[var(--color-ink-muted)]">
             No vehicle selected yet.{" "}
             <Link
               href="/customizer"
@@ -417,7 +417,7 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
           </div>
         ) : null}
 
-        <section className="rounded-lg border border-[var(--color-border)] bg-white/85 p-4 sm:p-5">
+        <section className="rounded-2xl border border-[var(--color-border)] bg-white/[0.04] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">
               {format(monthCursor, "MMMM yyyy")}
@@ -446,7 +446,7 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
 
           {loadingMonth ? (
             <p className="mt-4 text-sm text-[var(--color-ink-muted)]">
-              Loading calendar…
+              Loading calendarâ€¦
             </p>
           ) : null}
 
@@ -479,7 +479,7 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
                       ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-white"
                       : disabled
                         ? "border-transparent text-[var(--color-ink-muted)]/40"
-                        : "border-[var(--color-border)] bg-white hover:border-[var(--color-accent)]"
+                        : "border-[var(--color-border)] bg-white/5 hover:border-[var(--color-accent)]"
                   }`}
                 >
                   <span className="block font-medium">{format(day, "d")}</span>
@@ -500,7 +500,7 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
           </div>
         </section>
 
-        <section className="rounded-lg border border-[var(--color-border)] bg-white/85 p-4 sm:p-5">
+        <section className="rounded-2xl border border-[var(--color-border)] bg-white/[0.04] p-4 sm:p-5">
           <h2 className="text-lg font-semibold">Available times</h2>
           {!selectedDate ? (
             <p className="mt-3 text-sm text-[var(--color-ink-muted)]">
@@ -508,7 +508,7 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
             </p>
           ) : loadingSlots ? (
             <p className="mt-3 text-sm text-[var(--color-ink-muted)]">
-              Loading slots…
+              Loading slotsâ€¦
             </p>
           ) : (
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -549,7 +549,7 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
 
         <form
           onSubmit={(event) => void handleSubmit(event)}
-          className="space-y-4 rounded-lg border border-[var(--color-border)] bg-white/85 p-4 sm:p-5"
+          className="space-y-4 rounded-2xl border border-[var(--color-border)] bg-white/[0.04] p-4 sm:p-5"
         >
           <h2 className="text-lg font-semibold">Your contact details</h2>
           <Input
@@ -581,7 +581,7 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
             autoComplete="email"
           />
           <label className="flex w-full flex-col gap-1.5 text-sm">
-            <span className="font-medium text-[var(--color-ink)]">
+            <span className="font-medium text-white">
               Notes (optional)
             </span>
             <textarea
@@ -589,7 +589,7 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
               value={notes}
               onChange={(event) => setDraftNotes(event.target.value)}
               rows={3}
-              className="rounded-md border border-[var(--color-border)] bg-white px-3 py-2.5 outline-none ring-[var(--color-accent)] transition focus:ring-2"
+              className="rounded-md border border-white/15 bg-[#0c1220] px-3 py-2.5 outline-none ring-[var(--color-accent)] transition focus:ring-2"
             />
           </label>
 
@@ -605,13 +605,13 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
               submitting || !vehicleSlug || !selectedDate || !selectedSlot
             }
           >
-            {submitting ? "Confirming…" : "Confirm appointment"}
+            {submitting ? "Confirmingâ€¦" : "Confirm appointment"}
           </Button>
         </form>
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-        <div className="rounded-lg border border-[var(--color-border)] bg-white/85 p-5">
+        <div className="rounded-2xl border border-[var(--color-border)] bg-white/[0.04] p-5">
           <h2 className="text-lg font-semibold">Booking summary</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div>
@@ -640,19 +640,19 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
               <dt className="text-[var(--color-ink-muted)]">Date & time</dt>
               <dd className="mt-1 font-medium">
                 {selectedDate && selectedSlotMeta
-                  ? `${selectedDate} · ${formatSlotLabel(selectedSlotMeta.startTime, selectedSlotMeta.endTime)}`
+                  ? `${selectedDate} Â· ${formatSlotLabel(selectedSlotMeta.startTime, selectedSlotMeta.endTime)}`
                   : "Not selected"}
               </dd>
             </div>
             <div>
               <dt className="text-[var(--color-ink-muted)]">Estimated total</dt>
               <dd className="mt-1 text-lg font-semibold">
-                {products.length > 0 ? formatMoney(estimatedTotal) : "—"}
+                {products.length > 0 ? formatMoney(estimatedTotal) : "â€”"}
               </dd>
             </div>
           </dl>
           <p className="mt-4 text-xs text-[var(--color-ink-muted)]">
-            {shop.shopName} · {shop.phone}
+            {shop.shopName} Â· {shop.phone}
             <br />
             After you confirm, we email you and the shop automatically.
           </p>
@@ -667,3 +667,4 @@ export function BookingForm({ shop }: { shop: ShopInfo }) {
     </div>
   );
 }
+

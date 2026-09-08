@@ -50,7 +50,7 @@ export function AccessoryCatalog({
 
   if (products.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-[var(--color-border)] bg-white/70 px-4 py-8 text-sm text-[var(--color-ink-muted)]">
+      <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] px-4 py-8 text-sm text-[var(--color-ink-muted)]">
         No compatible accessories are listed for this vehicle yet. Add products
         in admin or seed the catalog.
       </div>
@@ -73,18 +73,14 @@ export function AccessoryCatalog({
               role="tab"
               aria-selected={selected}
               onClick={() => onCategoryChange(category.slug)}
-              className={`rounded-md border px-3 py-2 text-sm transition ${
+              className={`rounded-xl border px-3 py-2 text-sm transition ${
                 selected
-                  ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-white"
-                  : "border-[var(--color-border)] bg-white text-[var(--color-ink)] hover:border-[var(--color-accent)]"
+                  ? "border-[var(--color-accent)] bg-[var(--color-accent)] font-semibold text-[#04110c]"
+                  : "border-white/15 bg-white/5 text-white hover:border-[var(--color-accent)]/50"
               }`}
             >
               {category.name}
-              <span
-                className={
-                  selected ? "text-white/80" : "text-[var(--color-ink-muted)]"
-                }
-              >
+              <span className={selected ? "text-[#04110c]/70" : "text-white/50"}>
                 {" "}
                 ({category.count})
               </span>
@@ -103,13 +99,13 @@ export function AccessoryCatalog({
                 type="button"
                 onClick={() => onToggleProduct(product)}
                 aria-pressed={selected}
-                className={`flex h-full w-full gap-3 rounded-lg border p-3 text-left transition ${
+                className={`interactive-card flex h-full w-full gap-3 rounded-2xl border p-3 text-left ${
                   selected
-                    ? "border-[var(--color-accent)] bg-[var(--color-accent)]/10 ring-2 ring-[var(--color-accent)]"
-                    : "border-[var(--color-border)] bg-white/80 hover:border-[var(--color-accent)]"
+                    ? "border-[var(--color-accent)] bg-[var(--color-accent)]/10 ring-2 ring-[var(--color-accent)]/60"
+                    : "border-white/10 bg-white/[0.03] hover:border-[var(--color-accent)]/40"
                 }`}
               >
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md bg-[var(--color-surface-muted)]">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--color-surface-muted)]">
                   {image ? (
                     <Image
                       src={image}
@@ -130,8 +126,10 @@ export function AccessoryCatalog({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium tracking-tight">{product.name}</p>
-                  <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
+                  <p className="font-semibold tracking-tight text-white">
+                    {product.name}
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--color-accent)]">
                     {priceLabel(product)}
                   </p>
                   {product.description ? (

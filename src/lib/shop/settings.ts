@@ -11,10 +11,10 @@ export type ShopInfo = {
 };
 
 export const defaultShopInfo: ShopInfo = {
-  shopName: "Car Accessories Shop",
+  shopName: "Spectra Drive",
   phone: "+8801000000000",
   email: "shop@example.com",
-  address: "Shop address placeholder — replace with real shop location",
+  address: "12 Neon Boulevard, Auto District — replace with your shop address",
   openingHours: "Sat–Thu 9:00 AM – 8:00 PM",
   mapUrl: "https://maps.google.com",
   services: [

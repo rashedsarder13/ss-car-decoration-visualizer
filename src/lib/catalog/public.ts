@@ -30,22 +30,22 @@ const fallbackCategories: PublicCategory[] = [
 const fallbackGallery: PublicGalleryImage[] = [
   {
     id: "g1",
-    url: "/images/gallery/workshop-bay.svg",
+    url: "/images/gallery/workshop-bay.jpg",
     caption: "Installation bay",
   },
   {
     id: "g2",
-    url: "/images/gallery/interior-detail.svg",
+    url: "/images/gallery/interior-detail.jpg",
     caption: "Interior detailing",
   },
   {
     id: "g3",
-    url: "/images/gallery/seat-work.svg",
+    url: "/images/gallery/seat-work.jpg",
     caption: "Seat cover fitting",
   },
   {
     id: "g4",
-    url: "/images/gallery/finished-cabin.svg",
+    url: "/images/gallery/finished-cabin.jpg",
     caption: "Finished cabin preview",
   },
 ];

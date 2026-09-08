@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { format, parse } from "date-fns";
 import { ResendBookingEmailButton } from "@/components/booking/resend-booking-email-button";
@@ -21,7 +21,7 @@ type PageProps = {
 function formatSlotLabel(startTime: string, endTime: string) {
   const start = parse(startTime, "HH:mm", new Date());
   const end = parse(endTime, "HH:mm", new Date());
-  return `${format(start, "h:mm a")} – ${format(end, "h:mm a")}`;
+  return `${format(start, "h:mm a")} â€“ ${format(end, "h:mm a")}`;
 }
 
 export default async function BookingSuccessPage({ searchParams }: PageProps) {
@@ -41,7 +41,7 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
         </h1>
 
         {!appointment ? (
-          <div className="mt-8 space-y-4 rounded-lg border border-[var(--color-border)] bg-white/85 p-5">
+          <div className="mt-8 space-y-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
             <p className="text-[var(--color-ink-muted)]">
               We could not find that booking confirmation
               {code ? ` (${code})` : ""}. If you just booked, check the code in
@@ -56,7 +56,7 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
               </Link>
               <Link
                 href="/contact"
-                className="rounded-md border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium"
+                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium"
               >
                 Contact shop
               </Link>
@@ -64,7 +64,7 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
           </div>
         ) : (
           <div className="mt-8 space-y-6">
-            <div className="rounded-lg border border-[var(--color-border)] bg-white/85 p-5 sm:p-6">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
               <p className="text-sm text-[var(--color-ink-muted)]">Booking ID</p>
               <p className="mt-1 text-2xl font-semibold tracking-tight">
                 {appointment.bookingCode}
@@ -134,7 +134,7 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
               ) : null}
             </div>
 
-            <div className="rounded-lg border border-[var(--color-border)] bg-white/85 p-5 sm:p-6">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
               <h2 className="text-lg font-semibold">Shop location</h2>
               <p className="mt-3 font-medium">{shop.shopName}</p>
               <p className="mt-1 text-[var(--color-ink-muted)]">{shop.address}</p>
@@ -159,7 +159,7 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
               </a>
             </div>
 
-            <div className="rounded-lg border border-[var(--color-border)] bg-white/85 p-5 sm:p-6">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
               <h2 className="text-lg font-semibold">Email confirmation</h2>
               <div className="mt-3">
                 <ResendBookingEmailButton
@@ -172,13 +172,13 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/"
-                className="rounded-md border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium"
+                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium"
               >
                 Back home
               </Link>
               <Link
                 href="/customizer"
-                className="rounded-md border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium"
+                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium"
               >
                 Start another setup
               </Link>
@@ -189,3 +189,4 @@ export default async function BookingSuccessPage({ searchParams }: PageProps) {
     </PublicShell>
   );
 }
+

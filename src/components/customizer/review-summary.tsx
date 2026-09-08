@@ -73,16 +73,22 @@ export function ReviewSummary({
 
   return (
     <div className="space-y-8">
-      <div className="rounded-lg border border-[var(--color-border)] bg-white/85 p-5 sm:p-6">
-        <h2 className="text-xl font-semibold tracking-tight">Setup overview</h2>
+      <div className="glass-panel rounded-2xl p-5 sm:p-6">
+        <h2 className="text-xl font-bold tracking-tight text-white">
+          Setup overview
+        </h2>
         <dl className="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
             <dt className="text-sm text-[var(--color-ink-muted)]">Vehicle</dt>
-            <dd className="mt-1 text-base font-medium">{vehicleName}</dd>
+            <dd className="mt-1 text-base font-semibold text-white">
+              {vehicleName}
+            </dd>
           </div>
           <div>
-            <dt className="text-sm text-[var(--color-ink-muted)]">Estimated total</dt>
-            <dd className="mt-1 text-base font-semibold">
+            <dt className="text-sm text-[var(--color-ink-muted)]">
+              Estimated total
+            </dt>
+            <dd className="mt-1 text-base font-bold text-[var(--color-accent)]">
               {products.length > 0 ? formatMoney(estimatedTotal) : "—"}
             </dd>
             {showEstimateDisclaimer ? (
@@ -109,13 +115,13 @@ export function ReviewSummary({
                   <p className="text-sm font-semibold text-[var(--color-accent)]">
                     {group.categoryName}
                   </p>
-                  <ul className="mt-2 divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
+                  <ul className="mt-2 divide-y divide-white/10 border-t border-white/10">
                     {group.items.map((item) => (
                       <li
                         key={item.id}
                         className="flex items-start justify-between gap-3 py-2 text-sm"
                       >
-                        <span className="font-medium">{item.name}</span>
+                        <span className="font-medium text-white">{item.name}</span>
                         <span className="shrink-0 text-[var(--color-ink-muted)]">
                           {item.priceDisplay}
                         </span>
@@ -129,7 +135,7 @@ export function ReviewSummary({
         </div>
 
         <label className="mt-6 block text-sm">
-          <span className="font-medium text-[var(--color-ink)]">
+          <span className="font-medium text-white">
             Notes for the shop (optional)
           </span>
           <textarea
@@ -137,17 +143,19 @@ export function ReviewSummary({
             onChange={(event) => onNotesChange(event.target.value)}
             rows={3}
             placeholder="Car make/model, preferred materials, or install notes…"
-            className="mt-1.5 w-full rounded-md border border-[var(--color-border)] bg-white px-3 py-2.5 text-[var(--color-ink)] outline-none ring-[var(--color-accent)] transition focus:ring-2"
+            className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#0c1220] px-3 py-2.5 text-white outline-none ring-[var(--color-accent)] transition placeholder:text-white/35 focus:ring-2"
           />
         </label>
       </div>
 
-      <div className="rounded-lg border border-[var(--color-border)] bg-white/85 p-5 sm:p-6">
-        <h2 className="text-xl font-semibold tracking-tight">Shop details</h2>
+      <div className="glass-panel rounded-2xl p-5 sm:p-6">
+        <h2 className="text-xl font-bold tracking-tight text-white">
+          Shop details
+        </h2>
         <dl className="mt-4 space-y-3 text-sm">
           <div>
             <dt className="text-[var(--color-ink-muted)]">Shop</dt>
-            <dd className="mt-1 font-medium">{shop.shopName}</dd>
+            <dd className="mt-1 font-medium text-white">{shop.shopName}</dd>
           </div>
           <div>
             <dt className="text-[var(--color-ink-muted)]">Address</dt>
@@ -193,7 +201,7 @@ export function ReviewSummary({
         </Button>
         <Link
           href="/booking"
-          className="inline-flex items-center justify-center rounded-md bg-[var(--color-accent)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-accent-hover)]"
+          className="magnetic-btn inline-flex items-center justify-center rounded-xl bg-[var(--color-accent)] px-4 py-2.5 text-sm font-bold text-[#04110c]"
         >
           Book Installation
         </Link>
@@ -201,7 +209,9 @@ export function ReviewSummary({
           Back to accessories
         </Button>
       </div>
-      {pdfError ? <p className="text-sm text-red-600">{pdfError}</p> : null}
+      {pdfError ? (
+        <p className="text-sm text-[var(--color-signal)]">{pdfError}</p>
+      ) : null}
     </div>
   );
 }

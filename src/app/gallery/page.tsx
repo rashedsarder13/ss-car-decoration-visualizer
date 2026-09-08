@@ -22,10 +22,10 @@ export default async function GalleryPage() {
 
   return (
     <PublicShell shop={shop}>
-      <section className="mx-auto w-full max-w-6xl px-4 py-16">
+      <section className="mx-auto w-full max-w-6xl px-4 py-16 md:py-20">
         <SectionHeading
           title="Gallery"
-          description="A look at our shop floor and accessory installations. Replace these placeholders with your real work photos when ready."
+          description={`A look at the ${shop.shopName} floor — cabins, finishes, and workshop energy.`}
         />
         <div className="mt-10">
           <GalleryGrid images={images} />

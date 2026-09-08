@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import { Manrope, Syne } from "next/font/google";
 import { getSiteUrl } from "@/lib/seo/site";
 import "./globals.css";
 
-const bodyFont = IBM_Plex_Sans({
+const bodyFont = Manrope({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const displayFont = Space_Grotesk({
+const displayFont = Syne({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 });
 
 const siteUrl = getSiteUrl();
@@ -20,16 +20,16 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Car Accessories Visualizer",
-    template: "%s | Car Accessories Visualizer",
+    default: "Spectra Drive — Car Decoration Visualizer",
+    template: "%s | Spectra Drive",
   },
   description:
-    "Preview car accessories on a generic vehicle and book an installation appointment.",
+    "Design your cabin in real-time 3D, preview accessories on a live vehicle, and book professional installation.",
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "Car Accessories Visualizer",
+    siteName: "Spectra Drive",
   },
   twitter: {
     card: "summary_large_image",

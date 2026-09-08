@@ -30,15 +30,15 @@ export default async function ContactPage() {
           />
           <dl className="mt-10 space-y-5 text-sm sm:text-base">
             <div>
-              <dt className="font-medium text-[var(--color-ink)]">Shop</dt>
+              <dt className="font-medium text-white">Shop</dt>
               <dd className="mt-1 text-[var(--color-ink-muted)]">{shop.shopName}</dd>
             </div>
             <div>
-              <dt className="font-medium text-[var(--color-ink)]">Address</dt>
+              <dt className="font-medium text-white">Address</dt>
               <dd className="mt-1 text-[var(--color-ink-muted)]">{shop.address}</dd>
             </div>
             <div>
-              <dt className="font-medium text-[var(--color-ink)]">Phone</dt>
+              <dt className="font-medium text-white">Phone</dt>
               <dd className="mt-1">
                 <a
                   href={`tel:${shop.phone}`}
@@ -49,7 +49,7 @@ export default async function ContactPage() {
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-[var(--color-ink)]">Email</dt>
+              <dt className="font-medium text-white">Email</dt>
               <dd className="mt-1">
                 <a
                   href={`mailto:${shop.email}`}
@@ -60,7 +60,7 @@ export default async function ContactPage() {
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-[var(--color-ink)]">Opening hours</dt>
+              <dt className="font-medium text-white">Opening hours</dt>
               <dd className="mt-1 text-[var(--color-ink-muted)]">
                 {shop.openingHours}
               </dd>
@@ -72,13 +72,13 @@ export default async function ContactPage() {
               href={shop.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md bg-[var(--color-accent)] px-5 py-3 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)]"
+              className="magnetic-btn rounded-xl bg-[var(--color-accent)] px-5 py-3 text-sm font-bold text-[#04110c]"
             >
               Open map
             </a>
             <Link
               href="/booking"
-              className="rounded-md border border-[var(--color-border)] bg-white px-5 py-3 text-sm font-medium"
+              className="magnetic-btn rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white"
             >
               Book Installation
             </Link>
@@ -86,30 +86,31 @@ export default async function ContactPage() {
 
           <ul className="mt-10 space-y-2 text-[var(--color-ink-muted)]">
             {shop.services.map((service) => (
-              <li key={service}>• {service}</li>
+              <li key={service} className="border-l-2 border-[var(--color-accent)] pl-3">
+                {service}
+              </li>
             ))}
           </ul>
         </div>
 
         <div className="space-y-4">
-          <div className="relative min-h-72 overflow-hidden rounded-lg">
+          <div className="relative min-h-80 overflow-hidden rounded-2xl border border-white/10">
             <Image
-              src="/images/gallery/workshop-bay.svg"
+              src="/images/gallery/workshop-bay.jpg"
               alt={`${shop.shopName} location preview`}
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 40vw"
-              unoptimized
             />
           </div>
           <a
             href={shop.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="block rounded-lg border border-[var(--color-border)] bg-white px-4 py-5 text-sm text-[var(--color-ink-muted)] transition hover:border-[var(--color-accent)]"
+            className="interactive-card block rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-5 text-sm text-[var(--color-ink-muted)]"
           >
-            Map link opens in a new tab. Replace `NEXT_PUBLIC_MAP_URL` / shop
-            settings with your Google Maps place link.
+            Map opens in a new tab. Set your Google Maps place link in shop
+            settings when ready.
           </a>
         </div>
       </section>

@@ -1,12 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { PublicProduct } from "@/lib/catalog/products";
 import type { ShopInfo } from "@/lib/shop/settings";
 import type { PublicVehicleCategory } from "@/lib/vehicles/public";
 import type { ViewMode } from "@/components/three/vehicle-scene";
+import { PAINT_SWATCHES } from "@/components/three/vehicle-scene";
 import type { ResolvedSceneMapping } from "@/lib/mappings/resolve";
 import {
   formatMoney,
@@ -23,8 +25,8 @@ const VehicleScene = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-[320px] items-center justify-center rounded-lg bg-[#d9e2ea] text-sm text-[var(--color-ink-muted)]">
-        Loading 3D showroom…
+      <div className="flex min-h-[360px] items-center justify-center rounded-2xl border border-white/10 bg-[#05070c] text-sm text-[var(--color-ink-muted)]">
+        Igniting 3D showroom…
       </div>
     ),
   },
@@ -33,12 +35,21 @@ const VehicleScene = dynamic(
 const VEHICLE_KEY = "cav.selectedVehicleSlug";
 const SELECTION_KEY = "cav.selectedProductIds";
 const NOTES_KEY = "cav.configurationNotes";
+const PAINT_KEY = "cav.paintColor";
 const EMPTY_PRODUCT_IDS: string[] = [];
 
 let cachedProductIdsRaw: string | null | undefined;
 let cachedProductIds: string[] = EMPTY_PRODUCT_IDS;
 
 type Step = "vehicle" | "accessories" | "review";
+
+const vehicleThumbnails: Record<string, string> = {
+  sedan: "/images/vehicles/sedan.jpg",
+  suv: "/images/vehicles/suv.jpg",
+  "mpv-microbus": "/images/vehicles/mpv.jpg",
+  "large-suv": "/images/vehicles/large-suv.jpg",
+  pickup: "/images/vehicles/pickup.jpg",
+};
 
 function subscribeStorage(onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange);
@@ -92,6 +103,10 @@ function readStoredNotes(): string {
   return window.sessionStorage.getItem(NOTES_KEY) ?? "";
 }
 
+function readStoredPaint(): string {
+  return window.sessionStorage.getItem(PAINT_KEY) ?? PAINT_SWATCHES[0].hex;
+}
+
 function isInteriorCategory(slug: string) {
   return (
     slug.includes("seat") ||
@@ -105,25 +120,25 @@ function isInteriorCategory(slug: string) {
 function stepCopy(step: Step) {
   if (step === "vehicle") {
     return {
-      eyebrow: "Step 1 of 4",
-      title: "Choose Your Car Type",
+      eyebrow: "Stage 01",
+      title: "Choose your canvas",
       description:
-        "Pick a generic vehicle category that matches your car. The 3D model is a representative preview, not an exact replica of your vehicle.",
+        "Select a real 3D vehicle category. Models are representative — your exact trim is confirmed at install.",
     };
   }
   if (step === "accessories") {
     return {
-      eyebrow: "Step 2 of 4",
-      title: "Choose What You Want to Add",
+      eyebrow: "Stage 02",
+      title: "Dial in the look",
       description:
-        "Browse accessory categories and select products. Your preview updates as you choose.",
+        "Paint the body, orbit the showroom, and layer accessories. The preview updates live.",
     };
   }
   return {
-    eyebrow: "Step 3 of 4",
-    title: "Review Your Custom Setup",
+    eyebrow: "Stage 03",
+    title: "Lock the configuration",
     description:
-      "Confirm your vehicle and accessories, download a PDF summary if you like, then book installation.",
+      "Review your build, download a PDF summary, then reserve installation.",
   };
 }
 
@@ -149,6 +164,11 @@ export function CustomizerWorkspace({
     readStoredNotes,
     () => "",
   );
+  const persistedPaint = useSyncExternalStore(
+    subscribeStorage,
+    readStoredPaint,
+    () => PAINT_SWATCHES[0].hex,
+  );
 
   const [draftSlug, setDraftSlug] = useState<string | null | undefined>(
     undefined,
@@ -157,8 +177,10 @@ export function CustomizerWorkspace({
     string[] | undefined
   >(undefined);
   const [draftNotes, setDraftNotes] = useState<string | undefined>(undefined);
+  const [draftPaint, setDraftPaint] = useState<string | undefined>(undefined);
   const [stepOverride, setStepOverride] = useState<Step | undefined>(undefined);
   const [viewMode, setViewMode] = useState<ViewMode>("exterior");
+  const [autoRotate, setAutoRotate] = useState(true);
   const [catalog, setCatalog] = useState<{
     vehicleSlug: string;
     products: PublicProduct[];
@@ -172,6 +194,7 @@ export function CustomizerWorkspace({
   const selectedIds =
     draftProductIds !== undefined ? draftProductIds : persistedProductIds;
   const notes = draftNotes !== undefined ? draftNotes : persistedNotes;
+  const paintColor = draftPaint !== undefined ? draftPaint : persistedPaint;
 
   const selectedVehicle = useMemo(
     () => vehicles.find((vehicle) => vehicle.slug === selectedSlug) ?? null,
@@ -222,6 +245,10 @@ export function CustomizerWorkspace({
   useEffect(() => {
     window.sessionStorage.setItem(NOTES_KEY, notes);
   }, [notes]);
+
+  useEffect(() => {
+    window.sessionStorage.setItem(PAINT_KEY, paintColor);
+  }, [paintColor]);
 
   useEffect(() => {
     if (!selectedVehicle) return;
@@ -294,11 +321,13 @@ export function CustomizerWorkspace({
     setViewMode("exterior");
     setDraftProductIds([]);
     setDraftNotes("");
+    setDraftPaint(PAINT_SWATCHES[0].hex);
     setCatalog(null);
     setActiveCategorySlug(null);
     window.sessionStorage.removeItem(VEHICLE_KEY);
     window.sessionStorage.removeItem(SELECTION_KEY);
     window.sessionStorage.removeItem(NOTES_KEY);
+    window.sessionStorage.removeItem(PAINT_KEY);
   }
 
   function handleToggleProduct(product: PublicProduct) {
@@ -324,13 +353,13 @@ export function CustomizerWorkspace({
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-6">
         <div>
-          <p className="text-sm font-medium text-[var(--color-accent)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-accent)]">
             {copy.eyebrow}
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">
             {copy.title}
           </h1>
           <p className="mt-3 max-w-2xl text-[var(--color-ink-muted)]">
@@ -356,7 +385,7 @@ export function CustomizerWorkspace({
                     : ""
                 }
               >
-                Exterior view
+                Exterior
               </Button>
               <Button
                 type="button"
@@ -370,18 +399,53 @@ export function CustomizerWorkspace({
                     : ""
                 }
               >
-                Interior view
+                Interior
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setAutoRotate((value) => !value)}
+                aria-pressed={autoRotate}
+              >
+                {autoRotate ? "Spin on" : "Spin off"}
               </Button>
               <p className="text-sm text-[var(--color-ink-muted)]">
                 Drag to orbit · scroll to zoom
               </p>
             </div>
 
-            <div className="h-[min(52vh,480px)]">
+            <div>
+              <p className="mb-2 text-sm font-medium text-white">Paint finish</p>
+              <div className="flex flex-wrap gap-2">
+                {PAINT_SWATCHES.map((swatch) => {
+                  const active = paintColor === swatch.hex;
+                  return (
+                    <button
+                      key={swatch.id}
+                      type="button"
+                      title={swatch.label}
+                      aria-label={swatch.label}
+                      aria-pressed={active}
+                      onClick={() => setDraftPaint(swatch.hex)}
+                      className={`h-9 w-9 rounded-full border-2 transition ${
+                        active
+                          ? "scale-110 border-white shadow-[0_0_0_3px_rgba(25,230,176,0.45)]"
+                          : "border-white/20 hover:scale-105"
+                      }`}
+                      style={{ backgroundColor: swatch.hex }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="h-[min(58vh,560px)]">
               <VehicleScene
                 vehicle={selectedVehicle}
                 viewMode={effectiveViewMode}
                 mappings={activeMappings}
+                paintColor={paintColor}
+                autoRotate={autoRotate}
               />
             </div>
 
@@ -391,7 +455,7 @@ export function CustomizerWorkspace({
               </p>
             ) : null}
             {productsError ? (
-              <p className="text-sm text-red-600">{productsError}</p>
+              <p className="text-sm text-[var(--color-signal)]">{productsError}</p>
             ) : null}
 
             <AccessoryCatalog
@@ -418,20 +482,33 @@ export function CustomizerWorkspace({
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-        <div className="rounded-lg border border-[var(--color-border)] bg-white/80 p-5 backdrop-blur">
-          <h2 className="text-lg font-semibold">Your setup</h2>
+        <div className="glass-panel rounded-2xl p-5">
+          <h2 className="text-lg font-bold text-white">Your build</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div>
               <dt className="text-[var(--color-ink-muted)]">Vehicle</dt>
-              <dd className="mt-1 font-medium">
+              <dd className="mt-1 font-medium text-white">
                 {selectedVehicle ? selectedVehicle.name : "Not selected yet"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-ink-muted)]">Paint</dt>
+              <dd className="mt-2 flex items-center gap-2">
+                <span
+                  className="h-5 w-5 rounded-full border border-white/30"
+                  style={{ backgroundColor: paintColor }}
+                />
+                <span className="font-medium text-white">
+                  {PAINT_SWATCHES.find((item) => item.hex === paintColor)
+                    ?.label ?? "Custom"}
+                </span>
               </dd>
             </div>
             <div>
               <dt className="text-[var(--color-ink-muted)]">Accessories</dt>
               <dd className="mt-1">
                 {selectedProducts.length === 0 ? (
-                  <span className="font-medium">None selected</span>
+                  <span className="font-medium text-white">None selected</span>
                 ) : (
                   <ul className="mt-1 space-y-1">
                     {selectedProducts.map((product) => (
@@ -439,11 +516,13 @@ export function CustomizerWorkspace({
                         key={product.id}
                         className="flex items-start justify-between gap-2"
                       >
-                        <span className="font-medium">{product.name}</span>
+                        <span className="font-medium text-white">
+                          {product.name}
+                        </span>
                         {step !== "review" ? (
                           <button
                             type="button"
-                            className="text-xs text-[var(--color-ink-muted)] hover:text-red-600"
+                            className="text-xs text-[var(--color-ink-muted)] hover:text-[var(--color-signal)]"
                             onClick={() => handleToggleProduct(product)}
                           >
                             Remove
@@ -457,7 +536,7 @@ export function CustomizerWorkspace({
             </div>
             <div>
               <dt className="text-[var(--color-ink-muted)]">Estimated total</dt>
-              <dd className="mt-1 text-lg font-semibold">
+              <dd className="mt-1 text-lg font-bold text-[var(--color-accent)]">
                 {selectedProducts.length > 0
                   ? formatMoney(estimatedTotal)
                   : "—"}
@@ -492,7 +571,7 @@ export function CustomizerWorkspace({
             {step === "review" ? (
               <Link
                 href="/booking"
-                className="inline-flex items-center justify-center rounded-md bg-[var(--color-accent)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-accent-hover)]"
+                className="magnetic-btn inline-flex items-center justify-center rounded-xl bg-[var(--color-accent)] px-4 py-2.5 text-sm font-bold text-[#04110c]"
               >
                 Book Installation
               </Link>
@@ -520,21 +599,16 @@ export function CustomizerWorkspace({
             </Button>
             <Link
               href="/"
-              className="inline-flex items-center justify-center rounded-md px-4 py-2.5 text-sm font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+              className="inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--color-ink-muted)] hover:text-white"
             >
               Home
             </Link>
           </div>
-          {step === "review" ? (
-            <p className="mt-4 text-xs text-[var(--color-ink-muted)]">
-              Next: choose a date and time on the booking page.
-            </p>
-          ) : null}
         </div>
 
         {selectedVehicle && step === "accessories" ? (
-          <div className="rounded-lg border border-[var(--color-border)] bg-white/70 p-4">
-            <p className="text-sm font-medium">Change vehicle</p>
+          <div className="glass-panel rounded-2xl p-4">
+            <p className="text-sm font-semibold text-white">Swap vehicle</p>
             <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
               Changing vehicle clears accessory selections.
             </p>
@@ -544,10 +618,10 @@ export function CustomizerWorkspace({
                   key={vehicle.id}
                   type="button"
                   onClick={() => handleSelectVehicle(vehicle.slug)}
-                  className={`rounded-md border px-3 py-2 text-left text-sm transition ${
+                  className={`rounded-xl border px-3 py-2 text-left text-sm transition ${
                     vehicle.slug === selectedVehicle.slug
-                      ? "border-[var(--color-accent)] bg-[var(--color-accent)]/10 font-medium"
-                      : "border-[var(--color-border)] hover:border-[var(--color-accent)]"
+                      ? "border-[var(--color-accent)] bg-[var(--color-accent)]/15 font-semibold text-white"
+                      : "border-white/10 text-white/80 hover:border-[var(--color-accent)]/50"
                   }`}
                 >
                   {vehicle.name}
@@ -569,29 +643,48 @@ function VehiclePicker({
   onSelect: (slug: string) => void;
 }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {vehicles.map((vehicle, index) => (
-        <li key={vehicle.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(vehicle.slug)}
-            className="animate-rise group flex h-full w-full flex-col items-start rounded-lg border border-[var(--color-border)] bg-white/80 px-4 py-5 text-left transition hover:border-[var(--color-accent)] hover:bg-white"
-            style={{ animationDelay: `${index * 70}ms` }}
-          >
-            <span className="text-lg font-semibold tracking-tight group-hover:text-[var(--color-accent)]">
-              {vehicle.name}
-            </span>
-            <span className="mt-2 text-sm text-[var(--color-ink-muted)]">
-              {vehicle.supportsInterior
-                ? "Exterior + interior preview"
-                : "Exterior preview"}
-            </span>
-            <span className="mt-4 text-sm font-medium text-[var(--color-accent)]">
-              Select →
-            </span>
-          </button>
-        </li>
-      ))}
+    <ul className="grid gap-4 sm:grid-cols-2">
+      {vehicles.map((vehicle, index) => {
+        const thumb = vehicleThumbnails[vehicle.slug];
+        return (
+          <li key={vehicle.id}>
+            <button
+              type="button"
+              onClick={() => onSelect(vehicle.slug)}
+              className="interactive-card animate-rise group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c1220] text-left"
+              style={{ animationDelay: `${index * 70}ms` }}
+            >
+              <div className="relative h-40 w-full overflow-hidden">
+                {thumb ? (
+                  <Image
+                    src={thumb}
+                    alt=""
+                    fill
+                    className="object-cover transition duration-700 group-hover:scale-110"
+                    sizes="(max-width: 640px) 100vw, 40vw"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-gradient-to-br from-[var(--color-accent)]/30 to-[var(--color-signal)]/20" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#05070c] via-transparent to-transparent" />
+              </div>
+              <div className="relative px-4 pb-5 pt-3">
+                <span className="text-xl font-bold tracking-tight text-white group-hover:text-[var(--color-accent)]">
+                  {vehicle.name}
+                </span>
+                <span className="mt-2 block text-sm text-[var(--color-ink-muted)]">
+                  {vehicle.supportsInterior
+                    ? "Exterior + interior 3D"
+                    : "Exterior 3D preview"}
+                </span>
+                <span className="mt-4 inline-flex text-sm font-semibold text-[var(--color-accent)]">
+                  Load model →
+                </span>
+              </div>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

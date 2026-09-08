@@ -1,15 +1,16 @@
 # Vehicle 3D assets
 
-Place optimized GLB files here using the naming convention from the PRD:
+Installed models (downloaded for this demo):
 
-- `sedan-v1.glb`
-- `suv-v1.glb`
-- `mpv-v1.glb`
-- `large-suv-v1.glb`
-- `pickup-v1.glb`
+| File | Source | License |
+| --- | --- | --- |
+| `sedan-v1.glb` | Khronos CarConcept | CC BY 4.0 |
+| `suv-v1.glb` | Kenney Car Kit (`suv-luxury`) | CC0 |
+| `mpv-v1.glb` | Kenney Car Kit (`van`) | CC0 |
+| `large-suv-v1.glb` | Kenney Car Kit (`suv`) | CC0 |
+| `pickup-v1.glb` | Kenney Car Kit (`truck`) | CC0 |
 
-Until licensed assets are provided, the customizer loads a procedural
-stand-in vehicle with the same anchor mesh names defined in seed
-`configJson` (`Seat_Driver`, `Floor_Front`, `Steering_Wheel`, etc.).
+See `../ATTRIBUTIONS.md` for full credit links.
 
-Record source URL, author, and license for every file before production use.
+The customizer injects named accessory anchors (`Seat_Driver`, `Floor_Front`,
+`Steering_Wheel`, etc.) when the GLB does not already include them.

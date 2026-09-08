@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { logoutAction } from "@/app/admin/actions";
 import { Button } from "@/components/ui";
 
@@ -21,12 +21,28 @@ export function AdminShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-full bg-[var(--color-surface-muted)]">
-      <header className="border-b border-[var(--color-border)] bg-white">
+    <div
+      className="admin-theme min-h-full"
+      style={
+        {
+          ["--color-ink" as string]: "#101820",
+          ["--color-ink-muted" as string]: "#5a6570",
+          ["--color-surface" as string]: "#eef1f4",
+          ["--color-surface-muted" as string]: "#e2e7ec",
+          ["--color-border" as string]: "#c8d0d8",
+          ["--color-accent" as string]: "#0e7490",
+          ["--color-accent-hover" as string]: "#0b5f75",
+          color: "#101820",
+          background:
+            "linear-gradient(180deg, #f5f7f9 0%, #eef1f4 50%, #dde3e9 100%)",
+        } as CSSProperties
+      }
+    >
+      <header className="border-b border-[var(--color-border)] bg-white/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4">
           <div>
             <p className="text-sm text-[var(--color-ink-muted)]">Admin</p>
-            <p className="font-semibold">Car Accessories Visualizer</p>
+            <p className="font-semibold text-[var(--color-ink)]">Spectra Drive</p>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-[var(--color-ink-muted)] sm:inline">
